@@ -1,23 +1,124 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LearnMate AI</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b30">
+<title>LearnMate AI — Student Dashboard</title>
 <style>
-:root{--g:#176b52;--ink:#18352d;--muted:#687b73;--line:#dce9e2}*{box-sizing:border-box}body{margin:0;background:#f4f8f5;color:var(--ink);font-family:system-ui,Arial}header{background:linear-gradient(120deg,#103b30,#1d765b);color:white;padding:20px 5%;font-size:22px;font-weight:900}header span{color:#c8f36b}main{max-width:1050px;margin:25px auto;padding:0 16px}.layout{display:grid;grid-template-columns:300px 1fr;gap:16px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}.field{margin:12px 0}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:5px}.field input,.field textarea,.field select{width:100%;padding:10px;border:1px solid #cbdcd2;border-radius:9px;font:inherit}textarea{min-height:70px}button{background:var(--g);color:white;border:0;border-radius:9px;padding:10px 14px;font-weight:750}button.tab{background:#e9f1ec;color:#315c4b;margin:0 5px 10px 0}.tab.active{background:var(--g);color:white}.panel{display:none}.panel.active{display:block}.stats{display:flex;gap:10px}.stat{background:#f0f7f2;padding:10px;border-radius:10px;flex:1}.stat b{display:block;font-size:22px;color:var(--g)}.task{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.task small,.muted{color:var(--muted)}.note{background:#f2f8f4;border-left:4px solid var(--g);padding:14px;margin-top:12px;line-height:1.5}.question{padding:12px 0;border-bottom:1px solid var(--line)}.question label{display:block;margin:7px}.empty{padding:20px;color:var(--muted);background:#f7faf8;border-radius:10px}@media(max-width:720px){.layout{grid-template-columns:1fr}}
-</style></head><body><header>LearnMate <span>AI</span> · Ninja Warriors</header><main><h1>Learn smarter. Grow stronger.</h1><p class="muted">Free offline study companion · Student Life & Learning</p><div class="layout">
-<aside class="card"><h2>Create study plan</h2><div class="field"><label>Your name</label><input id="name" placeholder="Your name"></div><div class="field"><label>Subjects (comma separated)</label><textarea id="subjects" placeholder="DBMS, Operating System, Mathematics 3"></textarea></div><div class="field"><label>Daily study time</label><select id="hours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option></select></div><button id="make" style="width:100%">Generate plan</button><p class="muted">No API key, server or payment required.</p></aside>
-<section class="card"><div class="stats"><div class="stat"><b id="total">0</b><small>Tasks</small></div><div class="stat"><b id="done">0</b><small>Completed</small></div><div class="stat"><b id="pct">0%</b><small>Progress</small></div></div>
-<div><button class="tab active" data-tab="plan">My Plan</button><button class="tab" data-tab="notes">Study Notes</button><button class="tab" data-tab="quiz">Quiz</button></div>
-<div id="plan" class="panel active"><h2>Today's tasks</h2><div id="tasks" class="empty">Enter subjects and generate a plan.</div></div>
-<div id="notes" class="panel"><h2>Revision guide builder</h2><div class="field"><label>Topic</label><input id="topic" placeholder="e.g. DBMS Normalization"></div><div class="field"><label>Level</label><select id="level"><option>Beginner</option><option>Exam revision</option><option>Interview preparation</option></select></div><button id="build">Create guide</button><div id="guide"></div></div>
-<div id="quiz" class="panel"><h2>Quick practice quiz</h2><div id="questions"></div><button id="check">Check answers</button><b id="score"></b></div>
+:root{--green:#176b52;--deep:#103b30;--mint:#e8f5ef;--lime:#c8f36b;--ink:#18352d;--muted:#6c7e75;--line:#dce9e2;--bg:#f4f8f5;--white:#fff;--red:#b94b4b;--shadow:0 12px 30px #123b3010}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:10px 14px;background:var(--green);color:white;font-weight:750}button:disabled{opacity:.5;cursor:not-allowed}.secondary{background:#eaf4ee;color:var(--green)}.danger{background:#fff0f0;color:var(--red)}.tiny{padding:6px 9px;font-size:12px}
+header{background:linear-gradient(120deg,var(--deep),#1d765b);color:white;padding:17px max(4vw,16px);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;font-size:21px;letter-spacing:-.5px}.brand span{color:var(--lime)}.header-right{display:flex;align-items:center;gap:9px;font-size:12px}.avatar{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--lime);color:var(--deep);font-weight:900}
+main{max-width:1120px;margin:25px auto;padding:0 16px}.welcome{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:20px}.welcome h1{font-size:clamp(25px,4vw,36px);margin:0 0 5px;letter-spacing:-1px}.welcome p{margin:0;color:var(--muted);line-height:1.5}.date-pill{background:#e3f2e9;color:var(--green);padding:8px 12px;border-radius:30px;font-size:12px;font-weight:800;white-space:nowrap}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;box-shadow:var(--shadow)}.stat .ico{font-size:18px}.stat b{display:block;font-size:25px;color:var(--green);margin:5px 0 1px}.stat small{font-size:11px;color:var(--muted)}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}.sidebar,.content{background:white;border:1px solid var(--line);border-radius:17px;box-shadow:var(--shadow)}.sidebar{padding:12px}.nav{width:100%;text-align:left;background:transparent;color:#456257;margin:3px 0;padding:12px;border-radius:10px}.nav.active{background:var(--mint);color:var(--green)}.nav span{display:inline-block;width:27px}.side-tip{margin:14px 4px 4px;padding:12px;background:#f4f8f5;border-radius:12px;font-size:12px;color:var(--muted);line-height:1.5}
+.content{padding:20px;min-height:500px}.panel{display:none}.panel.active{display:block}.panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}.panel h2{font-size:20px;margin:0}.sub{font-size:12px;color:var(--muted);margin-top:4px}
+.form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.field{margin:10px 0}.field.full{grid-column:1/-1}.field label{display:block;font-size:12px;font-weight:800;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;border:1px solid #cbdcd2;border-radius:10px;padding:10px 11px;background:white;color:var(--ink);outline-color:var(--green)}.field textarea{min-height:80px;resize:vertical}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.task{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.task:last-child{border:0}.task input{accent-color:var(--green);width:17px;height:17px;margin-top:3px}.task-main{flex:1}.task strong{display:block;font-size:14px}.task small{color:var(--muted);font-size:11px}.task.done strong{text-decoration:line-through;color:#84948c}
+.progress{height:8px;border-radius:20px;background:#e9f0eb;overflow:hidden;margin-top:8px}.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#9bcf8b);border-radius:20px}
+.subject-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.subject{border:1px solid var(--line);border-radius:13px;padding:13px}.subject-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.subject strong{font-size:14px}.subject small{color:var(--muted)}.subject .progress{margin:11px 0 5px}
+.note-box{background:#f2f8f4;border-left:4px solid var(--green);padding:14px;border-radius:9px;line-height:1.55;margin-top:12px}.note-box h3{font-size:14px;margin:12px 0 4px}.note-box p{margin:4px 0}.quiz-q{padding:13px 0;border-bottom:1px solid var(--line)}.quiz-q label{display:block;font-size:13px;margin:8px 0}.quiz-q input{accent-color:var(--green)}
+.empty{padding:25px;text-align:center;background:#f7faf8;border-radius:12px;color:var(--muted);font-size:13px}.badge{background:#e8f5ef;color:var(--green);font-size:10px;padding:5px 8px;border-radius:20px;font-weight:800}
+.timer{font-size:44px;font-weight:850;letter-spacing:2px;color:var(--green);text-align:center;margin:18px}.timer-card{max-width:440px;margin:12px auto;padding:20px;background:#f4f8f5;border-radius:16px;text-align:center}.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#173d30;color:white;padding:11px 16px;border-radius:30px;font-size:13px;display:none;z-index:9;box-shadow:var(--shadow)}
+footer{text-align:center;color:#87958e;font-size:11px;padding:25px}
+@media(max-width:760px){.stats{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.sidebar{display:flex;overflow:auto;gap:4px;padding:7px}.nav{white-space:nowrap;width:auto;margin:0;padding:10px}.nav span{width:auto;margin-right:5px}.side-tip{display:none}.content{padding:15px}.subject-grid{grid-template-columns:1fr}.welcome{flex-direction:column}.date-pill{align-self:flex-start}}
+@media(max-width:430px){.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.header-right .team{display:none}}
+</style></head>
+<body>
+<header><div class="brand">LearnMate <span>AI</span></div><div class="header-right"><span class="team">NINJA WARRIORS</span><div class="avatar" id="avatar">S</div></div></header>
+<main>
+<section class="welcome"><div><h1 id="greeting">Welcome back!</h1><p>Your learning journey, organised in one place. Small steps every day create big results.</p></div><div class="date-pill" id="today"></div></section>
+<section class="stats">
+ <div class="stat"><span class="ico">📚</span><b id="statSubjects">0</b><small>SUBJECTS</small></div>
+ <div class="stat"><span class="ico">☑️</span><b id="statTasks">0</b><small>TASKS COMPLETED</small></div>
+ <div class="stat"><span class="ico">📈</span><b id="statProgress">0%</b><small>OVERALL PROGRESS</small></div>
+ <div class="stat"><span class="ico">⏱️</span><b id="statMinutes">0</b><small>FOCUS MINUTES</small></div>
+</section>
+<div class="layout">
+<aside class="sidebar">
+ <button class="nav active" data-tab="dashboard"><span>🏠</span>Dashboard</button>
+ <button class="nav" data-tab="planner"><span>🗓️</span>Study Planner</button>
+ <button class="nav" data-tab="subjects"><span>📘</span>My Subjects</button>
+ <button class="nav" data-tab="notes"><span>📝</span>Study Notes</button>
+ <button class="nav" data-tab="quiz"><span>🧠</span>Practice Quiz</button>
+ <button class="nav" data-tab="focus"><span>⏳</span>Focus Timer</button>
+ <div class="side-tip"><b>Learning tip</b><br>Study in focused blocks, take short breaks, and review what you learned before ending your session.</div>
+</aside>
+<section class="content">
+<div class="panel active" id="dashboard">
+ <div class="panel-head"><div><h2>Student Dashboard</h2><div class="sub">Your progress at a glance</div></div><span class="badge">VERSION 2.0</span></div>
+ <div class="field"><label for="studentName">Student name</label><input id="studentName" placeholder="Enter your name"></div>
+ <div class="row-actions"><button id="saveName">Save profile</button><button class="secondary" id="resetData">Reset demo data</button></div>
+ <h3 style="font-size:15px;margin:23px 0 10px">Today's study tasks</h3><div id="dashTasks" class="empty">Create a study plan to see tasks here.</div>
+ <h3 style="font-size:15px;margin:23px 0 10px">Subject progress</h3><div id="dashSubjects" class="subject-grid"></div>
+</div>
+<div class="panel" id="planner">
+ <div class="panel-head"><div><h2>Study Planner</h2><div class="sub">Create a manageable plan for today</div></div></div>
+ <div class="form-grid">
+  <div class="field full"><label for="planSubjects">Subjects (comma separated)</label><textarea id="planSubjects" placeholder="DBMS, Operating System, Mathematics 3"></textarea></div>
+  <div class="field"><label for="dailyHours">Available study time</label><select id="dailyHours"><option value="1">1 hour</option><option value="2" selected>2 hours</option><option value="3">3 hours</option><option value="4">4 hours</option><option value="5">5 hours</option></select></div>
+  <div class="field"><label for="studyGoal">Main goal</label><select id="studyGoal"><option>Semester exam preparation</option><option>Build strong fundamentals</option><option>Placement preparation</option></select></div>
+ </div>
+ <button id="generatePlan">Generate my plan</button>
+ <div id="plannerTasks" style="margin-top:15px"></div>
+</div>
+<div class="panel" id="subjects">
+ <div class="panel-head"><div><h2>My Subjects</h2><div class="sub">Track completion for each subject</div></div></div>
+ <div id="subjectCards" class="subject-grid"></div>
+ <p class="sub">Subject progress is calculated from the tasks you mark complete.</p>
+</div>
+<div class="panel" id="notes">
+ <div class="panel-head"><div><h2>Study Notes Builder</h2><div class="sub">Create a structured revision sheet</div></div></div>
+ <div class="field"><label for="noteTopic">Topic name</label><input id="noteTopic" placeholder="e.g. DBMS Normalization"></div>
+ <div class="field"><label for="noteLevel">Purpose</label><select id="noteLevel"><option>Beginner learning</option><option>Semester exam revision</option><option>Placement interview revision</option></select></div>
+ <button id="makeNotes">Build revision sheet</button><div id="notesOutput"></div>
+ <p class="sub">This tool creates a revision structure, not verified AI-generated subject content. Add facts from your textbook or trusted class notes.</p>
+</div>
+<div class="panel" id="quiz">
+ <div class="panel-head"><div><h2>Practice Quiz</h2><div class="sub">Check your fundamentals</div></div><span class="badge">4 QUESTIONS</span></div>
+ <div id="quizQuestions"></div><button id="submitQuiz">Submit answers</button><div id="quizResult" style="margin-top:12px;font-weight:800"></div>
+</div>
+<div class="panel" id="focus">
+ <div class="panel-head"><div><h2>Focus Timer</h2><div class="sub">Use a focused study session</div></div></div>
+ <div class="timer-card"><div class="badge">POMODORO SESSION</div><div class="timer" id="timer">25:00</div><div class="row-actions" style="justify-content:center"><button id="startTimer">Start</button><button class="secondary" id="pauseTimer">Pause</button><button class="secondary" id="resetTimer">Reset</button></div><p class="sub">A completed 25-minute session adds 25 focus minutes to your dashboard.</p></div>
+</div>
 </section></div></main>
+<footer>LearnMate AI · Student Life & Learning · Built by Team Ninja Warriors</footer><div class="toast" id="toast"></div>
 <script>
-const $=x=>document.getElementById(x);let tasks=JSON.parse(localStorage.getItem('lm_free')||'[]');
-function render(){ $('total').textContent=tasks.length;$('done').textContent=tasks.filter(t=>t.done).length;$('pct').textContent=(tasks.length?Math.round(tasks.filter(t=>t.done).length/tasks.length*100):0)+'%';let box=$('tasks');if(!tasks.length){box.className='empty';box.textContent='Enter subjects and generate a plan.';return}box.className='';box.innerHTML=tasks.map((t,i)=>`<div class="task"><input type="checkbox" data-i="${i}" ${t.done?'checked':''}><div><b>${t.subject}</b><br><small>${t.activity} · ${t.minutes} min</small></div></div>`).join('');box.querySelectorAll('input').forEach(c=>c.onchange=e=>{tasks[+e.target.dataset.i].done=e.target.checked;save()})}
-function save(){localStorage.setItem('lm_free',JSON.stringify(tasks));render()}
-$('make').onclick=()=>{let a=$('subjects').value.split(',').map(x=>x.trim()).filter(Boolean);if(!a.length){alert('Enter at least one subject');return}let m=Number($('hours').value)*60;let acts=['Revise key concepts','Solve practice questions','Make short notes','Review weak topics'];tasks=a.map((s,i)=>({subject:s,activity:acts[i%4],minutes:Math.min(45,Math.max(15,Math.floor(m/a.length))),done:false}));save()};
-document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===b.dataset.tab))});
-const esc=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-$('build').onclick=()=>{let t=$('topic').value.trim();if(!t){alert('Enter a topic');return}$('guide').innerHTML=`<div class="note"><b>${esc(t)} · ${$('level').value}</b><h3>1. Definition</h3><p>Write a clear definition of ${esc(t)} using your textbook or class notes.</p><h3>2. Key concepts</h3><ul><li>List important terms and meanings.</li><li>Break the topic into 3–5 smaller ideas.</li><li>Add one example or diagram.</li></ul><h3>3. Active recall</h3><p>Close your notes and explain the topic aloud. Answer: What is it? Why is it used? How does it work?</p><h3>4. Practice</h3><p>Solve three syllabus questions and review mistakes.</p><small>This is a structured study scaffold, not a live AI-generated factual answer. Verify subject details with course material.</small></div>`};
-let qs=[['Which language is commonly used to query relational databases?',['SQL','CSS','HTML'],0],['Which structure follows FIFO?',['Stack','Queue','Tree'],1],['What should you do after a practice test?',['Ignore mistakes','Review wrong answers','Stop studying'],1],['Which is a good revision method?',['Active recall','Only reread','Skip practice'],0]];
-$('questions').innerHTML=qs.map((q,i)=>`<div class="question"><b>${i+1}. ${q[0]}</b>${q[1].map((a,j)=>`<label><input type="radio" name="q${i}" value="${j}"> ${a}</label>`).join('')}</div>`).join('');
-$('check').onclick=()=>{let n=0;qs.forEach((q,i)=>{let a=document.querySelector('input[name=q'+i+']:checked');if(a&&+a.value===q[2])n++});$('score').textContent=' Score: '+n+'/'+qs.length};render();
+const $=id=>document.getElementById(id);
+const storeKey='learnmate_v2_data';
+const defaultData={name:'',tasks:[],focusMinutes:0,notes:[]};
+let data={...defaultData,...JSON.parse(localStorage.getItem(storeKey)||'{}')};
+let seconds=1500, timerId=null;
+function persist(){localStorage.setItem(storeKey,JSON.stringify(data));render()}
+function toast(msg){$('toast').textContent=msg;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',2200)}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function switchTab(id){document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id===id))}
+document.querySelectorAll('.nav').forEach(b=>b.onclick=()=>switchTab(b.dataset.tab));
+function subjectNames(){return [...new Set(data.tasks.map(t=>t.subject))]}
+function progressFor(subject){let a=data.tasks.filter(t=>t.subject===subject);return a.length?Math.round(a.filter(t=>t.done).length/a.length*100):0}
+function taskMarkup(filter){let list=data.tasks.map((t,i)=>({...t,index:i})).filter(t=>!filter||filter(t));if(!list.length)return '<div class="empty">No tasks yet. Create a study plan to get started.</div>';return list.map(t=>`<div class="task ${t.done?'done':''}"><input type="checkbox" data-task="${t.index}" ${t.done?'checked':''}><div class="task-main"><strong>${esc(t.subject)}</strong><small>${esc(t.activity)} · ${t.minutes} min</small></div><button class="tiny danger" data-delete="${t.index}">✕</button></div>`).join('')}
+function bindTaskEvents(){document.querySelectorAll('[data-task]').forEach(c=>c.onchange=e=>{data.tasks[+e.target.dataset.task].done=e.target.checked;persist()});document.querySelectorAll('[data-delete]').forEach(b=>b.onclick=()=>{data.tasks.splice(+b.dataset.delete,1);persist()})}
+function subjectMarkup(){let names=subjectNames();if(!names.length)return '<div class="empty">Your subjects will appear here after you create a plan.</div>';return names.map(s=>{let n=data.tasks.filter(t=>t.subject===s).length,p=progressFor(s);return `<div class="subject"><div class="subject-top"><strong>${esc(s)}</strong><span class="badge">${p}%</span></div><div class="progress"><i style="width:${p}%"></i></div><small>${data.tasks.filter(t=>t.subject===s&&t.done).length} of ${n} tasks completed</small></div>`}).join('')}
+function render(){
+$('greeting').textContent=data.name?`Welcome back, ${data.name}!`:'Welcome to LearnMate AI!';
+$('avatar').textContent=(data.name||'S').trim().charAt(0).toUpperCase();$('studentName').value=data.name;
+let done=data.tasks.filter(t=>t.done).length, pct=data.tasks.length?Math.round(done/data.tasks.length*100):0;
+$('statSubjects').textContent=subjectNames().length;$('statTasks').textContent=done;$('statProgress').textContent=pct+'%';$('statMinutes').textContent=data.focusMinutes;
+$('dashTasks').innerHTML=taskMarkup(t=>!t.done);$('plannerTasks').innerHTML=taskMarkup();$('subjectCards').innerHTML=subjectMarkup();$('dashSubjects').innerHTML=subjectMarkup();bindTaskEvents();
+}
+$('today').textContent=new Intl.DateTimeFormat('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'}).format(new Date());
+$('saveName').onclick=()=>{data.name=$('studentName').value.trim();persist();toast('Profile saved')};
+$('resetData').onclick=()=>{if(confirm('Reset all LearnMate AI data saved in this browser?')){data={...defaultData};persist();toast('Demo data reset')}};
+$('generatePlan').onclick=()=>{let subs=$('planSubjects').value.split(',').map(s=>s.trim()).filter(Boolean);if(!subs.length){toast('Enter at least one subject');return}let total=Number($('dailyHours').value)*60,each=Math.max(15,Math.floor(total/subs.length));let acts=['Revise key concepts','Solve practice questions','Make short revision notes','Review weak topics'];data.tasks=subs.map((s,i)=>({subject:s,activity:acts[i%4],minutes:Math.min(45,each),done:false}));persist();toast('Your study plan is ready');switchTab('planner')};
+$('makeNotes').onclick=()=>{let topic=$('noteTopic').value.trim();if(!topic){toast('Enter a topic first');return}let level=$('noteLevel').value;let safe=esc(topic);$('notesOutput').innerHTML=`<div class="note-box"><b>${safe} · ${esc(level)}</b><h3>1. Definition</h3><p>Write a clear definition in your own words using your textbook or class notes.</p><h3>2. Key concepts</h3><p>List the main terms, steps, components and important differences.</p><h3>3. Example or diagram</h3><p>Add one worked example, labelled diagram or real-world use case.</p><h3>4. Exam / interview points</h3><p>Write 3–5 points you must remember and note any formula or syntax if relevant.</p><h3>5. Active recall</h3><p>Close your notes and explain ${safe} aloud. Then answer: What is it? Why is it used? How does it work?</p><small>Revision template only — fill factual details from reliable learning material.</small></div>`};
+const quiz=[{q:'Which language is commonly used to query relational databases?',a:['SQL','CSS','HTML'],c:0},{q:'Which data structure follows FIFO?',a:['Stack','Queue','Tree'],c:1},{q:'What is a good action after a practice test?',a:['Ignore mistakes','Review incorrect answers','Stop studying'],c:1},{q:'Which is an effective revision technique?',a:['Active recall','Only rereading passively','Skipping practice'],c:0}];
+$('quizQuestions').innerHTML=quiz.map((q,i)=>`<div class="quiz-q"><b>${i+1}. ${q.q}</b>${q.a.map((a,j)=>`<label><input type="radio" name="quiz${i}" value="${j}"> ${a}</label>`).join('')}</div>`).join('');
+$('submitQuiz').onclick=()=>{let score=0;quiz.forEach((q,i)=>{let a=document.querySelector(`input[name="quiz${i}"]:checked`);if(a&&+a.value===q.c)score++});$('quizResult').textContent=`Your score: ${score}/${quiz.length} · ${score===quiz.length?'Excellent work!':'Review the concepts and try again.'}`};
+function showTime(){let m=Math.floor(seconds/60),s=seconds%60;$('timer').textContent=String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')}
+$('startTimer').onclick=()=>{if(timerId)return;timerId=setInterval(()=>{seconds--;showTime();if(seconds<=0){clearInterval(timerId);timerId=null;data.focusMinutes+=25;persist();toast('Focus session complete! Great work.');seconds=1500;showTime()}},1000)};
+$('pauseTimer').onclick=()=>{if(timerId){clearInterval(timerId);timerId=null}};
+$('resetTimer').onclick=()=>{if(timerId)clearInterval(timerId);timerId=null;seconds=1500;showTime()};
+render();showTime();
 </script></body></html>
